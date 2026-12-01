@@ -92,10 +92,13 @@
   .tecla.vogal .s{color:#7a3fb0}
   .tecla.dobra::after{content:"";position:absolute;top:5px;right:6px;width:5px;height:5px;border-radius:50%;background:#9fb4d8;box-shadow:-7px 0 0 #9fb4d8}
   .dica-dobra{text-transform:none;letter-spacing:0;font-weight:400}
-  .pop-dobra{position:absolute;display:none;z-index:5;min-width:64px;padding:10px 14px;border-radius:12px;border:none;
-    background:var(--azul2);color:#fff;font-size:24px;font-weight:700;font-family:inherit;cursor:pointer;
-    box-shadow:0 6px 18px rgba(0,0,0,.25)}
-  .pop-dobra.aberto{display:block}
+  .pop-dobra{position:absolute;display:none;z-index:5;gap:4px;padding:4px;border-radius:12px;
+    background:var(--azul2);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .pop-dobra.aberto{display:flex}
+  .op-dobra{min-width:60px;padding:8px 12px;border:none;border-radius:9px;background:transparent;color:#fff;
+    font-size:24px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+  .op-dobra small{font-size:10.5px;font-weight:400;opacity:.85}
+  .op-dobra:hover,.op-dobra:active{background:rgba(255,255,255,.2)}
   .pop-dobra::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--azul2)}
   .tecla.meia .s{color:#b0533f}
   .linha-especial{display:flex;gap:6px;margin-top:8px}
@@ -268,13 +271,16 @@ function montarAlfabeto(){
 
 /* ===================== TECLADO ===================== */
 // consoantes que podem receber daguesh forte (todas, menos guturais e reš) -> segurar a tecla dobra a letra
-const DOBRAVEIS = new Set(["b","v","g","d","z","ṭ","y","k","l","m","n","s","p","ṣ","q","ś","š","t"]);
+// o daguesh forte endurece bet, kaf e pe: v→bb, kh→kk, f→pp (o vav dobrado continua vv)
+const DOBRAS = { b:[["bb","bet"]], v:[["bb","bet"],["vv","vav"]], k:[["kk","kaf"]], kh:[["kk","kaf"]],
+  p:[["pp","pe"]], f:[["pp","pe"]] };
+["g","d","z","ṭ","y","l","m","n","s","ṣ","q","ś","š","t"].forEach(c => DOBRAS[c] = [[c+c,""]]);
 const TECLAS_CONS = [
   ["ʾ","ʾalef"],["b","bet"],["v","bet · vav"],["g","guimel"],["d","dalet"],["h","he"],["z","zayin"],
   ["ḥ","ḥet"],["ṭ","ṭet"],["y","yod"],["k","kaf"],["kh","kaf"],["l","lamed"],["m","mem"],["n","nun"],
   ["s","samekh"],["ʿ","ʿayin"],["p","pe"],["f","pe"],["ṣ","ṣade"],["q","qof"],["r","reš"],
   ["ś","śin"],["š","šin"],["t","tav"]
-].map(([s,nome]) => ({s, nome, dobra: DOBRAVEIS.has(s)}));
+].map(([s,nome]) => ({s, nome, dobra: !!DOBRAS[s]}));
 const TECLAS_VOG = VOGAIS.map(([nome,sinal,tr]) => ({s:tr, nome:nome.split(" (")[0], cls:"vogal"}));
 const TECLAS_MEIA = [
   {s:"ᵉ", nome:"shva / ḥaṭef-sᵉgol", cls:"meia"},
@@ -283,7 +289,7 @@ const TECLAS_MEIA = [
 ];
 
 function htmlTecla(t){
-  return `<button class="tecla ${t.cls||""}${t.dobra?" dobra":""}" data-s="${t.s}" ${t.dobra?`data-dobra="${t.s}${t.s}"`:""} type="button">
+  return `<button class="tecla ${t.cls||""}${t.dobra?" dobra":""}" data-s="${t.s}" ${t.dobra?`data-dobra="${t.s}"`:""} type="button">
     <span class="s${/[ʾʿ]/.test(t.s)?" grande":""}">${t.s}</span><span class="nome">${t.nome}</span></button>`;
 }
 function htmlTeclado(){
@@ -296,7 +302,7 @@ function htmlTeclado(){
       <button class="tecla" data-acao="limpar" type="button"><span class="s" style="font-size:16px">Limpar</span></button>
       <button class="tecla" data-acao="apagar" type="button"><span class="s">⌫</span><span class="nome">apagar</span></button>
     </div>
-    <button class="pop-dobra" id="popDobra" type="button"></button>
+    <div class="pop-dobra" id="popDobra"></div>
   </div>`;
 }
 
@@ -305,9 +311,10 @@ function digitar(txt){ estado.entrada.push(txt); renderCampo(); limparMsg(); }
 function ligarTeclado(){
   const tec = document.getElementById("teclado"), pop = document.getElementById("popDobra");
   let timer = null, teclaAtiva = null, segurou = false;
-  const fecharPop = () => { pop.classList.remove("aberto"); pop.dataset.s = ""; };
+  const fecharPop = () => pop.classList.remove("aberto");
   const abrirPop = tecla => {
-    pop.textContent = tecla.dataset.dobra; pop.dataset.s = tecla.dataset.dobra;
+    const ops = DOBRAS[tecla.dataset.dobra];
+    pop.innerHTML = ops.map(([d,n]) => `<button class="op-dobra" type="button" data-s="${d}">${d}${ops.length>1?`<small>${n}</small>`:""}</button>`).join("");
     const rt = tecla.getBoundingClientRect(), rk = tec.getBoundingClientRect();
     pop.classList.add("aberto");
     const w = pop.offsetWidth;
@@ -317,7 +324,7 @@ function ligarTeclado(){
     pop.style.top = (rt.top - rk.top - pop.offsetHeight - 6) + "px";
     if (navigator.vibrate) navigator.vibrate(15);
   };
-  const usarPop = () => { if (pop.classList.contains("aberto") && pop.dataset.s){ digitar(pop.dataset.s); fecharPop(); } };
+  const usarOp = op => { if (op && pop.classList.contains("aberto")){ digitar(op.dataset.s); fecharPop(); } };
 
   tec.addEventListener("contextmenu", e => e.preventDefault());
   tec.addEventListener("pointerdown", e => {
@@ -331,12 +338,12 @@ function ligarTeclado(){
     clearTimeout(timer);
     if (!teclaAtiva) return;
     const sob = document.elementFromPoint(e.clientX, e.clientY);
-    if (segurou){ if (sob && sob.closest("#popDobra")) usarPop(); }          // arrastou até a opção dupla
+    if (segurou){ if (sob) usarOp(sob.closest(".op-dobra")); }          // arrastou até a opção dupla
     else if (sob && sob.closest(".tecla") === teclaAtiva) digitar(teclaAtiva.dataset.s); // toque normal
     teclaAtiva = null;
   });
   tec.addEventListener("pointercancel", () => { clearTimeout(timer); teclaAtiva = null; });
-  pop.addEventListener("click", usarPop);                                    // ou toca na opção depois de soltar
+  pop.addEventListener("click", e => usarOp(e.target.closest(".op-dobra")));                                    // ou toca na opção depois de soltar
   document.addEventListener("pointerdown", e => { if (!e.target.closest("#teclado")) fecharPop(); }, {capture:true});
   tec.addEventListener("click", e => {
     const b = e.target.closest(".tecla[data-acao]"); if (!b) return;
