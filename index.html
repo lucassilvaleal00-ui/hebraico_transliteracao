@@ -79,6 +79,10 @@
   .msg{margin:10px auto 0;max-width:460px;border-radius:10px;padding:9px 12px;font-size:15px;font-weight:600;display:none}
   .msg.ok{display:block;background:var(--verde-claro);color:var(--verde)}
   .msg.erro{display:block;background:var(--vermelho-claro);color:var(--vermelho)}
+  .dica-regra{margin-top:8px;padding:9px 11px;border-radius:9px;background:#fff7e0;color:#5c4a12;font-weight:400;
+    font-size:14px;line-height:1.5;text-align:left}
+  .dica-regra .heb{font-size:20px;color:#3b2f0b}
+  .dica-regra .silabas{display:inline-block;white-space:nowrap;unicode-bidi:isolate}
 
   /* teclado */
   .teclado{position:relative;-webkit-touch-callout:none;touch-action:manipulation;margin-top:12px;background:#e9ecf2;border-radius:var(--raio);padding:10px 8px 12px;user-select:none;-webkit-user-select:none}
@@ -417,7 +421,10 @@ function enviarTranslit(){
   } else {
     estado.errosTr++; estado.erroNaCarta = true;
     c.classList.remove("errado"); void c.offsetWidth; c.classList.add("errado");
-    msg("erro", "✘ Resposta errada. Confira o alfabeto e tente de novo.");
+    const dicas = (typeof DICAS !== "undefined" && DICAS[w.n]) || [];
+    msg("erro", dicas.length
+      ? "✘ Resposta errada." + dicas.map(d => `<div class="dica-regra">💡 ${d}</div>`).join("")
+      : "✘ Resposta errada. Confira o alfabeto e tente de novo.");
   }
 }
 

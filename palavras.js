@@ -29,7 +29,7 @@ const PALAVRAS = [
   { n: 24, h: "מֶלֶךְ",      t: ["mĕlĕk"],              p: "rei", g: "rei" },
   { n: 25, h: "הוּא",        t: ["hûʾ"],                 p: "ele, este", g: "ele" },
   { n: 26, h: "אִם",        t: ["ʾĭm"],                 p: "se", g: "se" },
-  { n: 27, h: "וַיְהִי",      t: ["văyhî", "văyᵉhî"],      p: "e houve, e foi, e aconteceu", g: "ser" },
+  { n: 27, h: "וַיְהִי",      t: ["văyhî"],      p: "e houve, e foi, e aconteceu", g: "ser" },
   { n: 28, h: "הָעָם",       t: ["hāʿām"],               p: "o povo" },
   { n: 29, h: "לִי",         t: ["lî"],                  p: "para mim, a mim", g: "mim" },
   { n: 30, h: "מֹשֶׁה",      t: ["mōšĕh"],               p: "Moisés" },
@@ -105,3 +105,24 @@ const PALAVRAS = [
   { n: 99, h: "צְבָאוֹת",    t: ["ṣᵉvāʾôt"],             p: "exércitos" },
   { n: 100, h: "וְאִם",      t: ["vᵉʾĭm"],               p: "e se", g: "se" }
 ];
+
+// Dicas mostradas quando o usuário erra a transliteração (explicam a regra, sem dar a resposta inteira).
+const REGRA_SHVA = "Lembre: o shva é <b>audível</b> (ᵉ) no início da palavra, no início de sílaba, depois de vogal longa ou sob letra com daguesh forte. É <b>mudo</b> quando fecha a sílaba (depois de vogal breve) ou no fim da palavra — e o shva mudo <b>não se translitera</b>.";
+const mudoMeio = (letra, vogal, silabas) =>
+  `<b>Shva mudo:</b> o shva sob o ${letra} é mudo porque vem logo depois de uma vogal breve (${vogal}) e <b>fecha a sílaba</b>: <span class="heb silabas">${silabas.split("־").join(" · ")}</span>. Por isso ele não aparece na transliteração.`;
+const MUDO_FINAL = `<b>Shva mudo:</b> o shva no kaf final (<span class="heb">ךְ</span>) é sempre mudo — ele só marca o fim da palavra e não se translitera.`;
+const REGRA_AV = `<b>Qameṣ + yod + vav no fim da palavra</b> (<span class="heb">ָיו</span>): o yod <b>não</b> é transliterado. O qameṣ recebe circunflexo (<b>â</b>) para mostrar que se juntou ao yod, e o vav final vira <b>v</b> → a terminação fica <b>‑âv</b> (Kelley, nota 2.9). Use a tecla <b>â</b> (qameṣ-yod).`;
+
+const DICAS = {
+  9:  [mudoMeio("שׂ (śin)", "ḥireq", "יִשְׂ־רָ־אֵל"), REGRA_SHVA],
+  19: [MUDO_FINAL, REGRA_SHVA],
+  24: [MUDO_FINAL, REGRA_SHVA],
+  27: [mudoMeio("י (yod)", "pataḥ", "וַיְ־הִי"), REGRA_SHVA],
+  40: [mudoMeio("פ (pe)", "ḥireq", "לִפְ־נֵי"), REGRA_SHVA],
+  59: [REGRA_AV],
+  60: [mudoMeio("ה (he)", "ḥireq", "יִהְ־יֶה"), REGRA_SHVA],
+  64: [REGRA_AV],
+  70: [MUDO_FINAL, REGRA_SHVA],
+  93: [mudoMeio("ת (tav)", "sᵉgol", "אֶתְ־כֶם"), REGRA_SHVA],
+  97: [mudoMeio("צ (ṣade)", "ḥireq", "מִצְ־רַ־יִם"), REGRA_SHVA]
+};
