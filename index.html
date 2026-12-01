@@ -203,7 +203,7 @@ const CONSOANTES = [
   ["ṭet","ט","","ṭ","t de teto","ṭ"],
   ["yod","י","","y","i de baiano","y"],
   ["kaf","כּ","","k","c de café","k"],
-  ["kaf","כ","ך","kh","ch alemão “sprechen”","kh"],
+  ["kaf","כ","ך","k","ch alemão “sprechen”","k"],
   ["lamed","ל","","l","l de letra","l"],
   ["mem","מ","ם","m","m de mapa","m"],
   ["nun","נ","ן","n","n de nada","n"],
@@ -257,8 +257,8 @@ function montarAlfabeto(){
   <ul class="regras">
     <li><b>Vogais longas com letra vocálica</b> (matres lectionis) levam circunflexo: ṣere-yod = <b>ê</b>, ḥireq-yod = <b>î</b>, ḥolem-vav = <b>ô</b>, šureq = <b>û</b>.</li>
     <li><b>Vogais longas sem letra vocálica</b> levam traço: <b>ā ē ō</b>. <b>Vogais breves</b> levam a meia-lua: <b>ă ĕ ĭ ŏ ŭ</b>.</li>
-    <li><b>Daguesh lene</b> (בּ כּ פּ no começo de sílaba, sem vogal antes) = som duro: <b>b, k, p</b>. Sem o ponto: <b>v, kh, f</b>.</li>
-    <li><b>Daguesh forte</b> (ponto depois de vogal) <b>dobra a consoante</b>: <span class="heb">הַמֶּלֶךְ</span> = hămmĕlĕkh; <span class="heb">אַתָּה</span> = ʾăttāh.</li>
+    <li><b>Daguesh lene</b> (בּ כּ פּ no começo de sílaba, sem vogal antes) = som duro: <b>b, k, p</b>. Sem o ponto: <b>v</b> (bet) e <b>f</b> (pe). O <b>kaf</b> é sempre <b>k</b>, com ou sem o ponto.</li>
+    <li><b>Daguesh forte</b> (ponto depois de vogal) <b>dobra a consoante</b>: <span class="heb">הַמֶּלֶךְ</span> = hămmĕlĕk; <span class="heb">אַתָּה</span> = ʾăttāh.</li>
     <li><b>Shva audível</b> (início de palavra ou de sílaba) = <b>ᵉ</b>: <span class="heb">בְּנֵי</span> = bᵉnê. <b>Shva mudo</b> (fecha sílaba) não se escreve: <span class="heb">לִפְנֵי</span> = lĭfnê.</li>
     <li><b>Guturais</b> (א ה ח ע) recebem shva composto: <span class="heb">אֲנִי</span> = ʾᵃnî; <span class="heb">אֱלֹהִים</span> = ʾᵉlōhîm.</li>
     <li><b>Qameṣ + yod + vav</b> no fim da palavra = <b>âv</b>: <span class="heb">אֵלָיו</span> = ʾēlâv.</li>
@@ -271,13 +271,13 @@ function montarAlfabeto(){
 
 /* ===================== TECLADO ===================== */
 // consoantes que podem receber daguesh forte (todas, menos guturais e reš) -> segurar a tecla dobra a letra
-// segurar a tecla: bet → v (sem daguesh); vav → vv; kh → kk; f → pp; demais consoantes → dobradas
-const DOBRAS = { b:[["v",""]], v:[["vv",""]], k:[["kk","kaf"]], kh:[["kk","kaf"]],
+// segurar a tecla: bet → v (sem daguesh); vav → vv; f → pp; demais consoantes → dobradas
+const DOBRAS = { b:[["v",""]], v:[["vv",""]], k:[["kk",""]],
   p:[["pp","pe"]], f:[["pp","pe"]] };
 ["g","d","z","ṭ","y","l","m","n","s","ṣ","q","ś","š","t"].forEach(c => DOBRAS[c] = [[c+c,""]]);
 const TECLAS_CONS = [
   ["ʾ","ʾalef"],["b","bet"],["v","vav"],["g","guimel"],["d","dalet"],["h","he"],["z","zayin"],
-  ["ḥ","ḥet"],["ṭ","ṭet"],["y","yod"],["k","kaf"],["kh","kaf"],["l","lamed"],["m","mem"],["n","nun"],
+  ["ḥ","ḥet"],["ṭ","ṭet"],["y","yod"],["k","kaf"],["l","lamed"],["m","mem"],["n","nun"],
   ["s","samekh"],["ʿ","ʿayin"],["p","pe"],["f","pe"],["ṣ","ṣade"],["q","qof"],["r","reš"],
   ["ś","śin"],["š","šin"],["t","tav"]
 ].map(([s,nome]) => ({s, nome, dobra: !!DOBRAS[s]}));
@@ -432,7 +432,6 @@ function darDica(){
   while (k < t.length && k < alvo.length && t[k] === alvo[k]) k++;
   if (k >= alvo.length) { msg("ok", "A transliteração já está completa — toque em “Enviar resposta”."); return; }
   let prox = alvo[k];
-  if (prox === "k" && alvo[k+1] === "h") prox = "kh";
   estado.entrada = [...alvo.slice(0,k)].concat([prox]);
   estado.dicas++; estado.erroNaCarta = true;
   renderCampo();
