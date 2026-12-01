@@ -106,7 +106,7 @@
   .op-dobra small{font-size:10.5px;font-weight:400;opacity:.85}
   .op-dobra:hover,.op-dobra:active{background:rgba(255,255,255,.2)}
   .pop-dobra::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--azul2)}
-  .tecla.meia .s{color:#b0533f}
+  .tecla.meia .s{color:#b0533f;font-size:30px;line-height:.9}
 
   /* tradução */
   .opcoes{display:grid;gap:9px;margin-top:14px}
@@ -242,7 +242,7 @@ const VOGAIS = [
 const MEIAS = [
   ["shva audível","אְ","ᵉ","e breve (como em “pneu”)"],
   ["ḥaṭef-pataḥ","אֲ","ᵃ","pataḥ corrido"],
-  ["ḥaṭef-sᵉgol","אֱ","ᵉ","sᵉgol corrido"],
+  ["ḥaṭef-sᵉgol","אֱ","ᵊ","sᵉgol corrido"],
   ["ḥaṭef-qameṣ","אֳ","ᵒ","qameṣ-ḥaṭuf corrido"]
 ];
 
@@ -264,7 +264,7 @@ function montarAlfabeto(){
     <li><b>Daguesh lene</b> (בּ כּ פּ no começo de sílaba, sem vogal antes) = som duro: <b>b, k, p</b>. Sem o ponto: <b>v</b> (bet) e <b>f</b> (pe). O <b>kaf</b> é sempre <b>k</b>, com ou sem o ponto.</li>
     <li><b>Daguesh forte</b> (ponto depois de vogal) <b>dobra a consoante</b>: <span class="heb">הַמֶּלֶךְ</span> = hămmĕlĕk; <span class="heb">אַתָּה</span> = ʾăttāh.</li>
     <li><b>Shva audível</b> (início de palavra ou de sílaba) = <b>ᵉ</b>: <span class="heb">בְּנֵי</span> = bᵉnê. <b>Shva mudo</b> (fecha sílaba) não se escreve: <span class="heb">לִפְנֵי</span> = lĭfnê.</li>
-    <li><b>Guturais</b> (א ה ח ע) recebem shva composto: <span class="heb">אֲנִי</span> = ʾᵃnî; <span class="heb">אֱלֹהִים</span> = ʾᵉlōhîm.</li>
+    <li><b>Guturais</b> (א ה ח ע) recebem shva composto: <span class="heb">אֲנִי</span> = ʾᵃnî; <span class="heb">אֱלֹהִים</span> = ʾᵊlōhîm.</li>
     <li><b>Qameṣ + yod + vav</b> no fim da palavra = <b>âv</b>: <span class="heb">אֵלָיו</span> = ʾēlâv.</li>
     <li><b>Alef e ʿayin</b> sempre aparecem na transliteração (ʾ e ʿ), mesmo sem som: <span class="heb">לֹא</span> = lōʾ.</li>
     <li>O <b>he final</b> se escreve <b>h</b>: <span class="heb">מֹשֶׁה</span> = mōšĕh.</li>
@@ -287,7 +287,8 @@ const TECLAS_CONS = [
 ].map(([s,nome]) => ({s, nome, dobra: !!DOBRAS[s]}));
 const TECLAS_VOG = VOGAIS.map(([nome,sinal,tr]) => ({s:tr, nome:nome.split(" (")[0], cls:"vogal"}));
 const TECLAS_MEIA = [
-  {s:"ᵉ", nome:"shva / ḥaṭef-sᵉgol", cls:"meia"},
+  {s:"ᵉ", nome:"shva", cls:"meia"},
+  {s:"ᵊ", nome:"ḥaṭef-sᵉgol", cls:"meia"},
   {s:"ᵃ", nome:"ḥaṭef-pataḥ", cls:"meia"},
   {s:"ᵒ", nome:"ḥaṭef-qameṣ", cls:"meia"}
 ];
