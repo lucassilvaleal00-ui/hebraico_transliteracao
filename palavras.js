@@ -126,3 +126,35 @@ const DICAS = {
   93: [mudoMeio("ת (tav)", "sᵉgol", "אֶתְ־כֶם"), REGRA_SHVA],
   97: [mudoMeio("צ (ṣade)", "ḥireq", "מִצְ־רַ־יִם"), REGRA_SHVA]
 };
+
+// ---- Daguesh lene (letras ב ג ד כ פ ת) ----
+const REGRA_LENE = "Lembre: o daguesh <b>lene</b> só aparece nas letras <b><span class=\"heb\">ב ג ד כ פ ת</span></b> (begadkefat) quando <b>não há vogal antes</b> delas: no <b>início da palavra</b> ou logo <b>depois de shva mudo</b>. Ele <b>não dobra</b> a consoante, só deixa o som duro (<b>b</b>, <b>p</b>). Sem o ponto, depois de vogal, o som fica brando (<b>v</b>, <b>f</b>). Já o ponto numa letra que vem <b>logo depois de uma vogal</b> é daguesh <b>forte</b> e dobra a consoante.";
+const SONS = {
+  "בּ": "<b>b</b> (sem o ponto seria <b>v</b>)",
+  "כּ": "<b>k</b> (no app o kaf é sempre <b>k</b>)",
+  "דּ": "<b>d</b> (com ou sem o ponto, sempre <b>d</b>)",
+  "גּ": "<b>g</b> (com ou sem o ponto, sempre <b>g</b>)"
+};
+const NOMES = { "בּ": "bet", "כּ": "kaf", "דּ": "dalet", "גּ": "guimel" };
+const lene = l => `<b>Daguesh lene:</b> o ponto no <span class="heb">${l}</span> (${NOMES[l]}) é daguesh <b>lene</b>, porque a letra está no <b>início da palavra</b> — não há vogal antes dela. Por isso ela <b>não é dobrada</b>; o ponto só indica o som duro: ${SONS[l]}.`;
+const brando = (l, nome, motivo, som) => `<b>Sem daguesh:</b> o <span class="heb">${l}</span> (${nome}) ${motivo}, por isso não recebe daguesh lene e tem som <b>brando</b>: <b>${som}</b>.`;
+
+const DICAS_LENE = {
+  4:  [lene("כּ"), REGRA_LENE],
+  8:  [lene("כּ"), REGRA_LENE],
+  14: [lene("בּ"), REGRA_LENE],
+  15: [lene("בּ"), REGRA_LENE],
+  21: [lene("בּ"), REGRA_LENE],
+  39: [lene("דּ"), REGRA_LENE],
+  45: [lene("כּ"), REGRA_LENE],
+  46: [lene("כּ"), REGRA_LENE],
+  48: [lene("גּ"), REGRA_LENE],
+  49: [lene("כּ"), REGRA_LENE],
+  72: [lene("בּ"), REGRA_LENE],
+  74: [lene("בּ"), REGRA_LENE],
+  85: [lene("בּ"), `<b>Daguesh forte:</b> já o ponto no <span class="heb">יּ</span> (yod) vem <b>logo depois de uma vogal</b> (pataḥ), então é daguesh <b>forte</b> e <b>dobra</b> o yod.`, REGRA_LENE],
+  40: [brando("פ", "pe", "vem logo depois de uma vogal (ḥireq)", "f"), REGRA_LENE],
+  96: [brando("ב", "bet", "está no fim da palavra, logo depois de uma vogal (ḥolem-vav)", "v"), REGRA_LENE],
+  99: [brando("ב", "bet", "vem logo depois do shva audível do צ (que conta como vogal)", "v"), REGRA_LENE]
+};
+for (const [n, d] of Object.entries(DICAS_LENE)) DICAS[n] = (DICAS[n] || []).concat(d);
