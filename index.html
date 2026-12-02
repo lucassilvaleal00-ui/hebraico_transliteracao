@@ -59,7 +59,10 @@
     background:#fafbfd;font-size:26px;display:flex;align-items:center;justify-content:center;padding:6px 12px;
     letter-spacing:.02em;word-break:break-all}
   .campo.vazio::before{content:"toque nas teclas abaixo…";font-size:15px;color:#a3a9b6;letter-spacing:0}
-  .campo .cursor{display:inline-block;width:2px;height:28px;background:var(--azul2);margin-left:2px;animation:pisca 1s steps(1) infinite}
+  .campo{cursor:text}
+  .campo .letra{display:inline-block;min-width:6px;cursor:pointer}
+  .campo .cursor{display:inline-block;width:2px;height:28px;margin:0 -1px;vertical-align:middle;background:var(--azul2);animation:pisca 1s steps(1) infinite}
+  .dica-cursor{font-size:12px;color:#9aa1ae;margin-top:4px}
   .campo.vazio .cursor{display:none}
   @keyframes pisca{50%{opacity:0}}
   .campo.errado{border-color:var(--vermelho);animation:treme .35s}
@@ -71,7 +74,9 @@
   .btn:disabled{opacity:.45;cursor:default}
   .btn-enviar{background:var(--azul2);color:#fff;flex:1;max-width:340px}
   .acoes-edicao{margin-top:8px}
-  .acoes-edicao .btn{flex:1;max-width:166px}
+  .acoes-edicao{flex-wrap:nowrap}
+  .acoes-edicao .btn{flex:1;max-width:130px;padding:11px 8px}
+  .acoes-edicao .btn-seta{flex:0 0 48px}
   .btn-enviar:not(:disabled):active{background:var(--azul)}
   .btn-sec{background:var(--azul-claro);color:var(--azul)}
   .btn-sec:active{background:#d4e2f8}
@@ -307,7 +312,11 @@ function htmlTeclado(){
   </div>`;
 }
 
-function digitar(txt){ estado.entrada.push(txt); renderCampo(); limparMsg(); }
+// cada caractere é guardado separado, para poder apagar letra por letra; o cursor marca onde entra/sai a letra
+function digitar(txt){ const cs = [...txt]; estado.entrada.splice(estado.cursor, 0, ...cs); estado.cursor += cs.length; renderCampo(); limparMsg(); }
+function apagar(){ if (estado.cursor > 0){ estado.entrada.splice(estado.cursor - 1, 1); estado.cursor--; } renderCampo(); limparMsg(); }
+function limpar(){ estado.entrada = []; estado.cursor = 0; renderCampo(); limparMsg(); }
+function moverCursor(d){ estado.cursor = Math.max(0, Math.min(estado.entrada.length, estado.cursor + d)); renderCampo(); }
 
 function ligarTeclado(){
   const tec = document.getElementById("teclado"), pop = document.getElementById("popDobra");
@@ -373,26 +382,38 @@ function mostrarCarta(){
   atualizarProgresso();
   if (estado.i >= estado.fila.length) return mostrarFim();
   const w = atual();
-  estado.entrada = []; estado.etapa = "translit"; estado.erroNaCarta = false;
+  estado.entrada = []; estado.cursor = 0; estado.etapa = "translit"; estado.erroNaCarta = false;
   document.getElementById("app").innerHTML = `
     <div class="cartao">
       <div class="etapa">1 · Translitere a palavra</div>
       <div class="palavra heb" lang="he">${w.h}</div>
       <div class="translit-ok" id="trOk"></div>
-      <div class="campo vazio" id="campo"><span id="txtCampo"></span><span class="cursor"></span></div>
+      <div class="campo vazio" id="campo"><span id="txtCampo"></span></div>
+      <div class="dica-cursor" id="dicaCursor">Toque numa letra para colocar o cursor ali.</div>
       <div class="msg" id="msg"></div>
       <div class="acoes">
         <button class="btn btn-enviar" id="btnEnviar" type="button" disabled>Enviar resposta</button>
       </div>
       <div class="acoes acoes-edicao">
         <button class="btn btn-sec" id="btnLimpar" type="button">Limpar</button>
+        <button class="btn btn-sec btn-seta" id="btnEsq" type="button" aria-label="Cursor para a esquerda">◀</button>
+        <button class="btn btn-sec btn-seta" id="btnDir" type="button" aria-label="Cursor para a direita">▶</button>
         <button class="btn btn-sec" id="btnApagar" type="button">⌫ Apagar</button>
       </div>
     </div>
     ${htmlTeclado()}`;
   document.getElementById("btnEnviar").onclick = enviarTranslit;
-  document.getElementById("btnLimpar").onclick = () => { estado.entrada = []; renderCampo(); limparMsg(); };
-  document.getElementById("btnApagar").onclick = () => { estado.entrada.pop(); renderCampo(); limparMsg(); };
+  document.getElementById("btnLimpar").onclick = limpar;
+  document.getElementById("btnApagar").onclick = apagar;
+  document.getElementById("btnEsq").onclick = () => moverCursor(-1);
+  document.getElementById("btnDir").onclick = () => moverCursor(1);
+  document.getElementById("campo").addEventListener("click", e => {
+    const l = e.target.closest(".letra");
+    if (!l){ estado.cursor = estado.entrada.length; renderCampo(); return; }
+    const r = l.getBoundingClientRect(), i = +l.dataset.i;
+    estado.cursor = (e.clientX < r.left + r.width/2) ? i : i + 1;   // metade esquerda: antes da letra; direita: depois
+    renderCampo();
+  });
   ligarTeclado();
   renderCampo();
   window.scrollTo({top:0, behavior:"smooth"});
@@ -402,7 +423,15 @@ function textoEntrada(){ return estado.entrada.join(""); }
 function renderCampo(){
   const c = document.getElementById("campo"); if (!c) return;
   const t = textoEntrada();
-  document.getElementById("txtCampo").textContent = t;
+  const esc = x => x.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  let h = "";
+  estado.entrada.forEach((ch, i) => {
+    if (i === estado.cursor) h += '<span class="cursor"></span>';
+    h += `<span class="letra" data-i="${i}">${esc(ch)}</span>`;
+  });
+  if (estado.cursor === estado.entrada.length) h += '<span class="cursor"></span>';
+  document.getElementById("txtCampo").innerHTML = h;
+  const dc = document.getElementById("dicaCursor"); if (dc) dc.style.visibility = t.length > 1 ? "visible" : "hidden";
   c.classList.toggle("vazio", t.length === 0);
   c.classList.remove("errado","certo");
   document.getElementById("btnEnviar").disabled = t.length === 0;
@@ -483,7 +512,9 @@ function mostrarFim(){
 document.addEventListener("keydown", e => {
   if (document.querySelector(".modal.aberto")) { if (e.key === "Escape") fecharModais(); return; }
   if (!estado || estado.etapa !== "translit") return;
-  if (e.key === "Backspace"){ estado.entrada.pop(); renderCampo(); limparMsg(); e.preventDefault(); }
+  if (e.key === "Backspace"){ apagar(); e.preventDefault(); }
+  if (e.key === "ArrowLeft"){ moverCursor(-1); e.preventDefault(); }
+  if (e.key === "ArrowRight"){ moverCursor(1); e.preventDefault(); }
   if (e.key === "Enter" && textoEntrada()) enviarTranslit();
 });
 
