@@ -110,6 +110,12 @@
   .tecla .nome{font-size:9.5px;color:var(--suave);margin-top:2px;line-height:1.1;text-align:center}
   .tecla .s.grande{font-size:30px;line-height:.9}
   .tecla.vogal .s{color:#7a3fb0}
+  .vogais-lado{display:grid;grid-template-columns:4fr 1px 3fr;gap:8px}
+  .vogais-lado > div{min-width:0}
+  .vogais-lado .divisor{background:#c3cad6;margin:22px 0 2px;border-radius:1px}
+  .teclas.col4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .teclas.col3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .vogais-lado .tecla .nome{font-size:9px;word-break:break-word}
   .tecla.dobra::after{content:"";position:absolute;top:5px;right:6px;width:5px;height:5px;border-radius:50%;background:#9fb4d8;box-shadow:-7px 0 0 #9fb4d8}
   .dica-dobra{text-transform:none;letter-spacing:0;font-weight:400}
   .pop-dobra{position:absolute;display:none;z-index:5;gap:4px;padding:4px;border-radius:12px;
@@ -331,8 +337,11 @@ function htmlTeclado(){
   return `<div class="teclado" id="teclado">
     <h3>Consoantes <span class="dica-dobra">· segure a letra para ver mais opções</span></h3>
     <div class="teclas">${TECLAS_CONS.map(htmlTecla).join("")}</div>
-    <h3>Vogais longas</h3><div class="teclas">${TECLAS_LONGAS.map(htmlTecla).join("")}</div>
-    <h3>Vogais breves</h3><div class="teclas">${TECLAS_BREVES.map(htmlTecla).join("")}</div>
+    <div class="vogais-lado">
+      <div><h3>Vogais longas</h3><div class="teclas col4">${TECLAS_LONGAS.map(htmlTecla).join("")}</div></div>
+      <div class="divisor"></div>
+      <div><h3>Vogais breves</h3><div class="teclas col3">${TECLAS_BREVES.map(htmlTecla).join("")}</div></div>
+    </div>
     <h3>Meias-vogais</h3><div class="teclas">${TECLAS_MEIA.map(htmlTecla).join("")}</div>
     <div class="pop-dobra" id="popDobra"></div>
   </div>`;
