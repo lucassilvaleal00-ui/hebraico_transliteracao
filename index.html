@@ -272,8 +272,11 @@ function montarAlfabeto(){
   let h = `<h3>Consoantes</h3><table><tr><th>Nome</th><th>Forma</th><th>Final</th><th>Translit.</th><th>Pronúncia</th></tr>`;
   for (const [nome,forma,fin,tr,pr] of CONSOANTES)
     h += `<tr><td>${nome}</td><td class="hf heb">${forma}</td><td class="hf heb">${fin}</td><td class="trc${/[ʾʿ]/.test(tr)?" grande":""}">${tr}</td><td>${pr}</td></tr>`;
-  h += `</table><h3>Vogais cheias</h3><table><tr><th>Nome</th><th>Sinal</th><th>Translit.</th><th>Som</th></tr>`;
-  for (const [nome,s,tr,som] of VOGAIS)
+  h += `</table><h3>Vogais longas</h3><table><tr><th>Nome</th><th>Sinal</th><th>Translit.</th><th>Som</th></tr>`;
+  for (const [nome,s,tr,som] of ORDEM_LONGAS.map(vogalPor))
+    h += `<tr><td>${nome}</td><td class="hf heb">${s}</td><td class="tr">${tr}</td><td>${som}</td></tr>`;
+  h += `</table><h3>Vogais breves</h3><table><tr><th>Nome</th><th>Sinal</th><th>Translit.</th><th>Som</th></tr>`;
+  for (const [nome,s,tr,som] of ORDEM_BREVES.map(vogalPor))
     h += `<tr><td>${nome}</td><td class="hf heb">${s}</td><td class="tr">${tr}</td><td>${som}</td></tr>`;
   h += `</table><h3>Meias-vogais (shvas audíveis)</h3><table><tr><th>Nome</th><th>Sinal</th><th>Translit.</th><th>Som</th></tr>`;
   for (const [nome,s,tr,som] of MEIAS)
@@ -307,7 +310,12 @@ const TECLAS_CONS = [
   ["s","samekh"],["ʿ","ʿayin"],["p","pe"],["f","pe"],["ṣ","ṣade"],["q","qof"],["r","reš"],
   ["ś","śin"],["š","šin"],["t","tav"]
 ].map(([s,nome]) => ({s, nome, dobra: !!DOBRAS[s]}));
-const TECLAS_VOG = VOGAIS.map(([nome,sinal,tr]) => ({s:tr, nome:nome.split(" (")[0], cls:"vogal"}));
+// vogais longas (traço ou circunflexo) e breves (meia-lua), na ordem da gramática
+const ORDEM_LONGAS = ["ā","ē","ê","ō","ô","î","û","â"], ORDEM_BREVES = ["ă","ĕ","ĭ","ŏ","ŭ"];
+const vogalPor = tr => VOGAIS.find(v => v[2] === tr);
+const teclaVogal = ([nome,sinal,tr]) => ({s:tr, nome:nome.split(" (")[0], cls:"vogal"});
+const TECLAS_LONGAS = ORDEM_LONGAS.map(vogalPor).map(teclaVogal);
+const TECLAS_BREVES = ORDEM_BREVES.map(vogalPor).map(teclaVogal);
 const TECLAS_MEIA = [
   {s:"ᵉ", nome:"shva", cls:"meia"},
   {s:"ᵊ", nome:"ḥaṭef-sᵉgol", cls:"meia"},
@@ -323,7 +331,8 @@ function htmlTeclado(){
   return `<div class="teclado" id="teclado">
     <h3>Consoantes <span class="dica-dobra">· segure a letra para ver mais opções</span></h3>
     <div class="teclas">${TECLAS_CONS.map(htmlTecla).join("")}</div>
-    <h3>Vogais</h3><div class="teclas">${TECLAS_VOG.map(htmlTecla).join("")}</div>
+    <h3>Vogais longas</h3><div class="teclas">${TECLAS_LONGAS.map(htmlTecla).join("")}</div>
+    <h3>Vogais breves</h3><div class="teclas">${TECLAS_BREVES.map(htmlTecla).join("")}</div>
     <h3>Meias-vogais</h3><div class="teclas">${TECLAS_MEIA.map(htmlTecla).join("")}</div>
     <div class="pop-dobra" id="popDobra"></div>
   </div>`;
