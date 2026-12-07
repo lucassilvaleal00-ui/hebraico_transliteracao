@@ -158,3 +158,16 @@ const DICAS_LENE = {
   99: [brando("ב", "bet", "vem logo depois do shva audível do צ (que conta como vogal)", "v"), REGRA_LENE]
 };
 for (const [n, d] of Object.entries(DICAS_LENE)) DICAS[n] = (DICAS[n] || []).concat(d);
+
+// ---- Qameṣ-ḥaṭuf (ŏ) em כָּל ----
+const HATUF = `<b>Qameṣ-ḥaṭuf:</b> o sinal sob o <span class="heb">כ</span> parece um qameṣ (<span class="heb">◌ָ</span>), mas aqui é <b>qameṣ-ḥaṭuf</b>, um “o” breve: <b>ŏ</b> (não <b>ā</b>). Ele aparece em <b>sílaba fechada e sem acento</b>. A palavra <span class="heb">כָּל</span> quase sempre se liga à palavra seguinte por maqqef (o tracinho de <span class="heb">כָּל־</span>) e perde o acento; por isso a sílaba <span class="heb">כָל</span> fica fechada e átona, e o sinal se lê <b>o</b>.`;
+for (const n of [8, 37, 74]) DICAS[n] = [HATUF].concat(DICAS[n] || []);
+
+// ---- Som brando depois de vogal / daguesh forte em begadkefat ----
+const REGRA_BRANDO = `Lembre: as letras <b><span class="heb">ב ג ד כ פ ת</span></b> ficam com som <b>brando</b> (sem o ponto) depois de <b>qualquer som de vogal</b> — vogais cheias (longas ou breves), vogais com letra vocálica (ô, î, û, ê) e também <b>shva audível</b> e <b>ḥaṭefs</b>. Exceções: <b>1)</b> se a letra tem <b>daguesh forte</b> (o ponto mesmo depois de vogal), ela <b>dobra e fica dura</b> (pp, bb); <b>2)</b> depois de <b>shva mudo</b> não há vogal, então a letra recebe daguesh lene e fica dura (p, b). Regra prática: <b>com o ponto → duro; sem o ponto → brando</b>. O <span class="heb">ף</span> final é sempre <b>f</b>.`;
+const forteBgk = (l, nome, vogal, dobro) => `<b>Daguesh forte:</b> o ponto no <span class="heb">${l}</span> (${nome}) vem <b>logo depois de uma vogal</b> (${vogal}). Por isso não é lene: é daguesh <b>forte</b>, que <b>dobra</b> a letra e mantém o som <b>duro</b>: <b>${dobro}</b>.`;
+
+// troca o lembrete geral do lene pelo da regra do som brando nas palavras com bet/pe brando
+for (const n of [40, 96, 99]) DICAS[n] = DICAS[n].map(d => d === REGRA_LENE ? REGRA_BRANDO : d);
+DICAS[51] = [forteBgk("תּ", "tav", "pataḥ", "tt"), REGRA_BRANDO];
+DICAS[78] = [forteBgk("כּ", "kaf", "pataḥ", "kk"), REGRA_BRANDO];
